@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="assets/site.css">
   <script id="afd-data" type="application/json">{"publicEdition":true,"modules":[{"id":1,"title":"Identificar not\u00edcias falsas","icon":"\u2315","description":"Verifica a fonte, a data e as provas.","lesson":"Como verificar a fonte","text":"Antes de acreditar numa not\u00edcia, procura quem a publicou. Confirma se o autor \u00e9 identific\u00e1vel e se outros meios independentes apresentam a mesma informa\u00e7\u00e3o.","warning":"Uma mensagem sem autor, fonte ou data \u00e9 dif\u00edcil de confirmar.","glossary":"Fonte prim\u00e1ria \u00e9 a origem directa de uma informa\u00e7\u00e3o, como um comunicado ou documento original.","steps":["Procura o autor e a publica\u00e7\u00e3o original.","Confirma a data.","Compara com fontes independentes."],"questions":[["Uma not\u00edcia sem autor e sem data \u00e9 fi\u00e1vel?",["Sim, se for muito partilhada.","Falta informa\u00e7\u00e3o para a verificar."],1,"Procura a publica\u00e7\u00e3o original, o autor e a data."],["Como verificas um an\u00fancio de uma escola?",["Procuro o an\u00fancio no canal oficial da escola.","Confirmo pelo n\u00famero de gostos."],0,"O canal oficial permite comparar o an\u00fancio com a mensagem que recebeste."]]},{"id":2,"title":"Imagens e v\u00eddeos manipulados","icon":"\u25a7","description":"Descobre montagens e imagens fora de contexto.","lesson":"Como confirmar o contexto de uma imagem","text":"Uma fotografia verdadeira pode circular com uma legenda falsa. Procura vers\u00f5es anteriores e compara o lugar, a data e o que outras fontes descrevem.","warning":"A imagem pode ter sido publicada muito antes do acontecimento descrito.","glossary":"Deepfake \u00e9 conte\u00fado de imagem, \u00e1udio ou v\u00eddeo criado ou alterado para imitar pessoas ou acontecimentos.","steps":["Procura a imagem com uma pesquisa inversa.","Compara as datas e as legendas.","Verifica a origem do v\u00eddeo ou da fotografia."],"questions":[["Que t\u00e9cnica ajuda a descobrir onde uma foto j\u00e1 apareceu?",["Pesquisa inversa de imagens.","Contar os coment\u00e1rios."],0,"A pesquisa inversa pode mostrar outras vers\u00f5es e datas de publica\u00e7\u00e3o."],["Uma foto aut\u00eantica pode enganar?",["Sim, se a legenda lhe der outro contexto.","S\u00f3 se tiver sido editada."],0,"Uma legenda enganadora pode ligar uma imagem verdadeira a um acontecimento diferente."]]},{"id":3,"title":"Redes sociais e viraliza\u00e7\u00e3o","icon":"\u22c8","description":"Percebe por que certas mensagens se espalham.","lesson":"Porque se espalham as mensagens urgentes?","text":"Mensagens que provocam medo ou surpresa levam muitas pessoas a agir depressa. Faz uma pausa e procura provas antes de reencaminhar.","warning":"A press\u00e3o para partilhar imediatamente pode tirar-te tempo para verificar.","glossary":"Viraliza\u00e7\u00e3o \u00e9 a dissemina\u00e7\u00e3o r\u00e1pida de conte\u00fado quando muitas pessoas o partilham num curto per\u00edodo.","steps":["Repara no que a mensagem te faz sentir.","Procura a fonte e as provas.","Aguarda se ainda houver d\u00favidas."],"questions":[["Uma publica\u00e7\u00e3o com muitas partilhas \u00e9 necessariamente verdadeira?",["Sim.","O n\u00famero de partilhas n\u00e3o confirma a informa\u00e7\u00e3o."],1,"A popularidade mostra alcance. A confirma\u00e7\u00e3o depende das provas."],["O que fazes perante uma mensagem que exige partilha imediata?",["Fa\u00e7o uma pausa e verifico a fonte.","Reencaminho para prevenir."],0,"A pausa permite avaliar a mensagem antes de aumentar o seu alcance."]]},{"id":4,"title":"Burlas e falsas ofertas","icon":"\u26a0","description":"Reconhece promessas e pedidos suspeitos.","lesson":"Como reagir a uma oferta suspeita","text":"Uma oferta que promete uma vantagem imediata pode tentar obter dinheiro ou dados pessoais. Confirma a campanha atrav\u00e9s dos contactos oficiais da organiza\u00e7\u00e3o.","warning":"Desconfia de taxas antecipadas para receber um pr\u00e9mio ou garantir uma vaga.","glossary":"Phishing \u00e9 uma tentativa de obter dados atrav\u00e9s de mensagens ou p\u00e1ginas que imitam entidades conhecidas.","steps":["Confirma a oferta no canal oficial.","Evita enviar c\u00f3digos ou dados banc\u00e1rios.","Fala com quem alegadamente te contactou atrav\u00e9s de um n\u00famero conhecido."],"questions":[["Pedem-te uma taxa para receber um pr\u00e9mio. O que fazes?",["Pago antes de acabar o prazo.","Confirmo a campanha por um canal oficial."],1,"Procura a organiza\u00e7\u00e3o por um contacto independente da mensagem."],["Um familiar pede dinheiro de um n\u00famero novo. Como verificas?",["Ligo para o n\u00famero que j\u00e1 conhe\u00e7o.","Transfiro e telefono depois."],0,"Um contacto conhecido ajuda a confirmar a identidade antes de enviar dinheiro."]]}]}</script>
   <script src="assets/site.js" defer></script>
-</head>
+  </head>
 <body>
   <a class="skip" id="skip-content" href="#conteudo">Saltar para o conteúdo</a>
   <header class="site-header">
@@ -23,24 +23,36 @@
         <span class="bi bi-list" aria-hidden="true"></span>
       </button>
       <nav id="menu" aria-label="Navegação principal">
-        <a href="#inicio">Início</a><a href="#aprende">Aprende</a><a href="#ferramentas">Ferramentas</a>
-        <a href="#quiz">Quiz</a><a href="#casos">Casos em Angola</a><a href="#videos">Vídeos e redes</a><a href="#sobre">Sobre o AFD</a>
-                      </nav>
+        <div class="menu-links">
+          <a href="#inicio">Início</a><a href="#aprende">Aprende</a><a href="#ferramentas">Ferramentas</a>
+          <a href="#quiz">Quiz</a><a href="#casos">Casos em Angola</a><a href="#videos">Vídeos e redes</a><a href="#sobre">Sobre a AFD</a>
+                  </div>
+              </nav>
     </div>
   </header>
 
   <main id="conteudo" tabindex="-1">
     <section id="inicio" data-view>
       <div class="hero">
-        <div class="container frame hero-inner">
-          <div>
-            <h1>Verifica antes de partilhar</h1>
-            <p>Aprende a identificar notícias falsas, imagens manipuladas e burlas online em Angola, com lições curtas, quizzes e ferramentas práticas.</p>
-            <div class="actions"><a class="btn action alert-action" href="#aprende">Começar a aprender</a><a class="btn action light-outline" href="#quiz">Fazer o quiz</a></div>
-          </div>
-          <div class="hero-art"><img src="assets/afd-simbolo.png" alt="Símbolo do AFD, uma lupa sobre uma notícia com um sinal de alerta" width="340" height="202"></div>
+  <div id="hero-slides" class="hero-slides">
+                <div class="hero-slide">
+      <div class="container frame hero-inner">
+        <div>
+          <h1>Verifica antes de partilhar</h1>
+          <p>Aprende a identificar notícias falsas, imagens manipuladas e burlas online em Angola, com lições curtas, quizzes e ferramentas práticas.</p>
+                      <div class="actions">
+              <a class="btn action alert-action" href="#aprende">Começar a aprender</a>              <a class="btn action light-outline" href="#quiz">Fazer o quiz</a>            </div>
+                  </div>
+        <div class="hero-art">
+          <img src="assets/afd-simbolo.png"
+               alt="Símbolo do AFD" width="340" height="202"
+               loading="eager" referrerpolicy="no-referrer"
+               >
         </div>
       </div>
+      </div>
+      </div>
+  </div>
       <div class="container frame home-content">
         <h2>O que vais aprender</h2>
         <div class="module-grid" data-module-cards></div>
@@ -53,7 +65,10 @@
           <a class="btn action outline" href="#simulador">Partilhar ou não?</a>
         </div>
       </div>
-          </section>
+            <div class="home-slogan">
+        <p class="container frame">Pense e verifique antes de validar ou partilhar uma informação!</p>
+      </div>
+    </section>
 
     <section id="aprende" class="container frame content" data-view>
       <h1>Aprende</h1><p>Explora os módulos ao teu ritmo.</p>
@@ -61,35 +76,58 @@
     </section>
 
     <section id="licao" class="container frame content narrow" data-view>
-      <nav class="breadcrumb-nav" aria-label="Localização"><a href="#aprende">Aprende</a><span aria-hidden="true"> / </span><span id="lesson-module"></span></nav>
-      <h1 id="lesson-title">Lição</h1>
-      <div id="lesson-content" hidden>
-        <p id="lesson-text"></p>
-        <div class="notice warning"><strong>Sinal de alerta</strong><p id="lesson-warning"></p></div>
-        <h2>Antes de partilhar</h2><ul id="lesson-steps" class="lesson-steps"></ul>
-        <details class="lesson-glossary"><summary>Consultar o glossário da lição</summary><p id="lesson-glossary"></p></details>
-        <a class="lesson-media-link" href="#videos"><span class="bi bi-play-circle" aria-hidden="true"></span> Vídeos e redes do AFD</a>
-      </div>
-      <div class="actions paired-actions">
-        <a class="btn action outline" href="#aprende">Voltar aos módulos</a>
-        <a id="lesson-quiz" class="btn action" href="#quiz" hidden>Fazer o quiz</a>
-      </div>
+      <div class="practice-main">
+        <nav class="breadcrumb-nav" aria-label="Localização"><a href="#aprende">Aprende</a><span aria-hidden="true"> / </span><span id="lesson-module"></span></nav>
+        <h1 id="lesson-title">Lição</h1>
+        <div id="lesson-content" hidden>
+          <p id="lesson-text"></p>
+          <div class="notice warning"><strong>Sinal de alerta</strong><p id="lesson-warning"></p></div>
+          <h2>Antes de partilhar</h2><ul id="lesson-steps" class="lesson-steps"></ul>
+          <details class="lesson-glossary"><summary>Consultar o glossário da lição</summary><p id="lesson-glossary"></p></details>
+          <ul id="lesson-videos" class="lesson-video-list"></ul>
+          <a class="lesson-media-link" id="lesson-videos-link" href="#videos"><span class="bi bi-play-circle" aria-hidden="true"></span> Vídeos e redes do AFD</a>
+        </div>
+        <div class="actions paired-actions">
+          <a class="btn action outline" href="#aprende">Voltar aos módulos</a>
+          <a id="lesson-quiz" class="btn action" href="#quiz" hidden>Fazer o quiz</a>
+        </div>
+              </div>
           </section>
 
     <section id="quiz" class="container frame content narrow" data-view>
-      <h1>Quiz</h1>
-      <label for="quiz-module">Escolhe o tema</label>
-      <select id="quiz-module" class="form-select"></select>
-      <div class="quiz-meta"><span id="quiz-step"></span><span id="quiz-score"></span></div>
-      <progress id="quiz-progress" max="1" value="0" aria-label="Progresso do quiz"></progress>
-      <form id="quiz-form" hidden>
-        <fieldset><legend id="quiz-question"></legend><div class="choices" id="quiz-options"></div></fieldset>
-        <button class="btn action screen-action" type="submit">Responder</button>
-      </form>
-      <p class="notice" id="quiz-feedback" role="status" hidden></p>
-      <button class="btn action screen-action" id="quiz-next" type="button" hidden>Próxima pergunta</button>
-            <button class="btn action outline" id="quiz-restart" type="button" hidden>Recomeçar</button>
-    </section>
+      <div class="practice-main">
+        <h1>Quiz</h1>
+        <div id="quiz-intro">
+          <p>Testa o que aprendeste sobre desinformação. Escolhe um tema e responde a uma pergunta de cada vez. Depois de cada resposta, vais ver uma explicação.</p>
+        </div>
+        <div id="quiz-topic">
+          <label for="quiz-module">Escolhe o tema</label>
+          <select id="quiz-module" class="form-select"></select>
+        </div>
+        <div id="quiz-start-controls">
+          <button class="btn action screen-action" id="quiz-start" type="button" disabled>Estou pronto para o quiz</button>
+          <p class="notice" id="quiz-start-status" role="status" hidden></p>
+        </div>
+        <div id="quiz-activity" hidden>
+          <div class="quiz-meta"><span id="quiz-step"></span><span id="quiz-score"></span></div>
+          <progress id="quiz-progress" max="1" value="0" aria-label="Progresso do quiz"></progress>
+          <form id="quiz-form" hidden>
+            <fieldset><legend id="quiz-question"></legend><div class="choices" id="quiz-options"></div></fieldset>
+            <button class="btn action screen-action" type="submit">Responder</button>
+          </form>
+          <p class="notice" id="quiz-feedback" role="status" hidden></p>
+          <button class="btn action screen-action" id="quiz-next" type="button" hidden>Próxima pergunta</button>
+                  </div>
+        <div class="notice challenge-finished" data-challenge-finished hidden>
+  <p data-challenge-summary tabindex="-1">Já fizeste todos os desafios deste tema. Queres recomeçar ou aguardar por novos desafios?</p>
+  <p>Ao recomeçar, os teus pontos e o progresso dos desafios voltam a zero.</p>
+  <div class="actions">
+    <button class="challenge-link" type="button" data-challenge-reset>Recomeçar</button>
+      </div>
+  <p data-challenge-message role="status" hidden></p>
+</div>
+      </div>
+          </section>
 
     <section id="ferramentas" class="container frame content" data-view>
       <h1>Ferramentas</h1>
@@ -101,55 +139,97 @@
     </section>
 
     <section id="checklist" class="container frame content narrow" data-view>
-      <a class="breadcrumb-nav" href="#ferramentas">Ferramentas</a>
-      <h1>Checklist de verificação</h1>
-      <form id="check-form">
-        <fieldset class="choices">
-          <legend>Marca o que observas na notícia.</legend>
-          <label><input type="checkbox"> Título exagerado</label>
-          <label><input type="checkbox"> Sem autor ou fonte</label>
-          <label><input type="checkbox"> Sem data</label>
-          <label><input type="checkbox"> Pede para partilhar com todos</label>
-          <label><input type="checkbox"> Outros meios não confirmam a notícia</label>
-        </fieldset>
-      </form>
-      <div id="check-feedback" class="notice warning" role="status">
-        <strong>Nível de risco</strong>
-        <span id="check-level" class="risk-label" hidden></span>
-        <p id="check-explanation">Selecciona os sinais que encontraste.</p>
+      <div class="practice-main">
+        <a class="breadcrumb-nav" href="#ferramentas">Ferramentas</a>
+        <h1>Checklist de verificação</h1>
+        <p data-tool-status role="status" hidden></p>
+        <div data-tool-activity hidden>
+        <form id="check-form">
+          <fieldset class="choices">
+            <legend>Marca o que observas na notícia.</legend>
+            <label><input type="checkbox"> Título exagerado</label>
+            <label><input type="checkbox"> Sem autor ou fonte</label>
+            <label><input type="checkbox"> Sem data</label>
+            <label><input type="checkbox"> Pede para partilhar com todos</label>
+            <label><input type="checkbox"> Outros meios não confirmam a notícia</label>
+          </fieldset>
+        </form>
+        <div id="check-feedback" class="notice warning" role="status">
+          <strong>Nível de risco</strong>
+          <span id="check-level" class="risk-label" hidden></span>
+          <p id="check-explanation">Selecciona os sinais que encontraste.</p>
+        </div>
+        <a class="btn action screen-action" href="#licao/1">Ver lição sobre verificar fontes</a>
+        <p class="muted note">Exercício de aprendizagem. Confirma sempre a origem e o contexto da informação.</p>
+        <button class="btn action screen-action" type="button" data-tool-finish hidden>Concluir desafio</button>
+        </div>
+        <div class="notice challenge-finished" data-challenge-finished hidden>
+  <p data-challenge-summary tabindex="-1">Já fizeste todos os desafios deste tema. Queres recomeçar ou aguardar por novos desafios?</p>
+  <p>Ao recomeçar, os teus pontos e o progresso dos desafios voltam a zero.</p>
+  <div class="actions">
+    <button class="challenge-link" type="button" data-challenge-reset>Recomeçar</button>
       </div>
-      <a class="btn action screen-action" href="#licao/1">Ver lição sobre verificar fontes</a>
-      <p class="muted note">Exercício de aprendizagem. Confirma sempre a origem e o contexto da informação.</p>
-    </section>
+  <p data-challenge-message role="status" hidden></p>
+</div>
+      </div>
+          </section>
 
     <section id="galeria" class="container frame content narrow" data-view>
-      <a class="breadcrumb-nav" href="#ferramentas">Ferramentas</a>
-      <h1>Real ou manipulado?</h1>
-      <figure class="gallery-example">
-        <figcaption>Imagem recriada para o exercício</figcaption>
-        <div class="landscape" role="img" aria-label="Ilustração de uma paisagem com dois sóis de tamanhos diferentes"><span></span><span></span></div>
-      </figure>
-      <div class="actions paired-actions" id="gallery-choices"><button class="btn action choice-positive outline" type="button" data-answer="real">Real</button><button class="btn action choice-negative outline" type="button" data-answer="manipulada">Manipulada</button></div>
-      <details class="notice"><summary>Ver dica</summary><p>Repara nos dois pontos de luz no céu.</p></details>
-      <p class="notice" id="gallery-feedback" role="status" hidden></p>
-      <a href="#licao/2">Aprende a confirmar o contexto de uma imagem</a>
-    </section>
+      <div class="practice-main">
+        <a class="breadcrumb-nav" href="#ferramentas">Ferramentas</a>
+        <h1>Real ou manipulado?</h1>
+        <p data-tool-status role="status" hidden></p>
+        <div data-tool-activity hidden>
+        <figure class="gallery-example">
+          <figcaption>Imagem recriada para o exercício</figcaption>
+          <div class="landscape" role="img" aria-label="Ilustração de uma paisagem com dois sóis de tamanhos diferentes"><span></span><span></span></div>
+        </figure>
+        <div class="actions paired-actions" id="gallery-choices"><button class="btn action choice-positive outline" type="button" data-answer="real">Real</button><button class="btn action choice-negative outline" type="button" data-answer="manipulada">Manipulada</button></div>
+        <details class="notice"><summary>Ver dica</summary><p>Repara nos dois pontos de luz no céu.</p></details>
+        <p class="notice" id="gallery-feedback" role="status" hidden></p>
+        <a class="btn action screen-action" href="#licao/2">Aprende a confirmar o contexto de uma imagem</a>
+        <button class="btn action screen-action" type="button" data-tool-finish hidden>Concluir desafio</button>
+        </div>
+        <div class="notice challenge-finished" data-challenge-finished hidden>
+  <p data-challenge-summary tabindex="-1">Já fizeste todos os desafios deste tema. Queres recomeçar ou aguardar por novos desafios?</p>
+  <p>Ao recomeçar, os teus pontos e o progresso dos desafios voltam a zero.</p>
+  <div class="actions">
+    <button class="challenge-link" type="button" data-challenge-reset>Recomeçar</button>
+      </div>
+  <p data-challenge-message role="status" hidden></p>
+</div>
+      </div>
+          </section>
 
     <section id="simulador" class="container frame content narrow" data-view>
-      <a class="breadcrumb-nav" href="#ferramentas">Ferramentas</a>
-      <h1>Partilhar ou não?</h1>
-      <p>Que decisão tomarias ao receber esta mensagem?</p>
-      <article class="panel simulation-post">
-        <div class="identity-row">
-          <span class="identity-avatar" aria-hidden="true"><span class="bi bi-person"></span></span>
-          <div><h2>Conta desconhecida</h2><p class="muted">Mensagem recriada · Sem ligação à fonte</p></div>
+      <div class="practice-main">
+        <a class="breadcrumb-nav" href="#ferramentas">Ferramentas</a>
+        <h1>Partilhar ou não?</h1>
+        <p data-tool-status role="status" hidden></p>
+        <div data-tool-activity hidden>
+        <p>Que decisão tomarias ao receber esta mensagem?</p>
+        <article class="panel simulation-post">
+          <div class="identity-row">
+            <span class="identity-avatar" aria-hidden="true"><span class="bi bi-person"></span></span>
+            <div><h2>Conta desconhecida</h2><p class="muted">Mensagem recriada · Sem ligação à fonte</p></div>
+          </div>
+          <p class="simulation-message"><strong>URGENTE!</strong> Partilha com 10 pessoas para ajudares a tua turma. Se não partilhares, algo mau vai acontecer.</p>
+        </article>
+        <div class="actions paired-actions" id="share-choices"><button class="btn action choice-negative outline" type="button" data-answer="partilhar">Partilhar</button><button class="btn action choice-positive" type="button" data-answer="aguardar">Não partilhar</button></div>
+        <p class="notice" id="share-feedback" role="status" hidden></p>
+        <a class="btn action screen-action" href="#licao/3">Aprende como as mensagens se tornam virais</a>
+        <button class="btn action screen-action" type="button" data-tool-finish hidden>Concluir desafio</button>
         </div>
-        <p class="simulation-message"><strong>URGENTE!</strong> Partilha com 10 pessoas para ajudares a tua turma. Se não partilhares, algo mau vai acontecer.</p>
-      </article>
-      <div class="actions paired-actions" id="share-choices"><button class="btn action choice-negative outline" type="button" data-answer="partilhar">Partilhar</button><button class="btn action choice-positive" type="button" data-answer="aguardar">Não partilhar</button></div>
-      <p class="notice" id="share-feedback" role="status" hidden></p>
-      <a href="#licao/3">Aprende como as mensagens se tornam virais</a>
-    </section>
+        <div class="notice challenge-finished" data-challenge-finished hidden>
+  <p data-challenge-summary tabindex="-1">Já fizeste todos os desafios deste tema. Queres recomeçar ou aguardar por novos desafios?</p>
+  <p>Ao recomeçar, os teus pontos e o progresso dos desafios voltam a zero.</p>
+  <div class="actions">
+    <button class="challenge-link" type="button" data-challenge-reset>Recomeçar</button>
+      </div>
+  <p data-challenge-message role="status" hidden></p>
+</div>
+      </div>
+          </section>
 
     <section id="casos" class="container frame content narrow" data-view>
       <h1>Burlas comuns</h1><p>Exemplos recriados de situações que podes encontrar em Angola.</p>
@@ -204,9 +284,10 @@
       <a class="btn action screen-action" href="#quiz/4">Burla ou real? Fazer o quiz</a>
     </section>
 
-    <section id="videos" class="container frame content narrow" data-view>
-      <h1>Vídeos e redes</h1><p>Os links dos vídeos e canais oficiais serão adicionados após validação pela equipa.</p>
-      <a href="#aprende">Explorar as lições</a>
+        <section id="videos" class="container frame content" data-view>
+      <h1>Vídeos e redes</h1>
+      <p>Vê vídeos sobre como verificar informações e evitar burlas, e acompanha as novidades nos canais oficiais da AFD.</p>
+      <a href="#aprende">Explorar as li&ccedil;&otilde;es</a>
     </section>
 
     <section id="sobre" class="container frame content narrow" data-view>
@@ -217,10 +298,10 @@
       </main>
 
   <footer class="site-footer">
-    <div class="container frame">
-      <span><a href="#inicio">AFD</a> Alerta FakeNews e Desinformação © <span id="current-year"></span> Todos direitos reservados</span>
-    </div>
-  </footer>
+  <div class="container frame">
+    <span class="footer-copy"><a href="#inicio">AFD</a> © <span id="current-year">2026</span> - Todos direitos reservados</span>
+      </div>
+</footer>
   <nav class="bottom-nav" aria-label="Atalhos no telemóvel">
     <a href="#inicio"><span class="bi bi-house" aria-hidden="true"></span>Início</a>
     <a href="#aprende"><span class="bi bi-book" aria-hidden="true"></span>Aprende</a>

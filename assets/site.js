@@ -119,6 +119,15 @@ function showLesson(module) {
   get('lesson-text').textContent = module.text;
   get('lesson-warning').textContent = module.warning;
   get('lesson-glossary').textContent = module.glossary;
+  const videos = module.videos ?? [];
+  get('lesson-videos').replaceChildren(...videos.map((video) => {
+    const item = make('li');
+    const link = make('a', video.title, 'lesson-media-link');
+    link.href = '?action=post&id=' + video.id + '#video';
+    item.append(link);
+    return item;
+  }));
+  get('lesson-videos-link').hidden = videos.length > 0;
   get('lesson-steps').replaceChildren(...module.steps.map((step) => {
     const item = make('li');
     const label = make('label');
@@ -168,36 +177,96 @@ function showQuestion() {
   get('quiz-form').querySelector('button').disabled = false;
   get('quiz-feedback').hidden = true;
   get('quiz-next').hidden = true;
-  get('quiz-restart').hidden = true;
+}
+
+function prepareQuiz(module) {
+  quiz = null;
+  get('quiz').classList.remove('quiz-in-progress');
+  get('quiz-intro').hidden = false;
+  get('quiz-topic').hidden = false;
+  get('quiz-start-controls').hidden = false;
+  get('quiz-activity').hidden = true;
+  get('quiz').querySelector('[data-challenge-finished]').hidden = true;
+  get('quiz-module').value = module ?? '';
+  get('quiz-start').disabled = module === null;
+  get('quiz-start-status').hidden = true;
+  if (module === null) {
+    feedback('quiz-start-status', modules.length ? 'Este quiz está indisponível. Escolhe outro tema.' : 'Ainda não há quizzes publicados.');
+  }
+}
+
+const toolIds = ['checklist', 'galeria', 'simulador'];
+const publicCompletions = new Set();
+let challengeView = 0;
+
+function challengeRequest(action, topic) {
+  if (!publicEdition) return request(action, topic);
+  const key = topic.tool ?? 'quiz-' + topic.module;
+  if (action === 'challenge-reset') publicCompletions.clear();
+  if (action === 'tool-complete') publicCompletions.add(key);
+  return Promise.resolve({ completed: publicCompletions.has(key), round: 0 });
+}
+
+function showChallengeFinished(view, focus = false) {
+  const panel = view.querySelector('[data-challenge-finished]');
+  const activity = view.querySelector('[data-tool-activity]');
+  if (activity) activity.hidden = true;
+  if (view.id === 'quiz') {
+    get('quiz-intro').hidden = true;
+    get('quiz-topic').hidden = false;
+    get('quiz-start-controls').hidden = true;
+  }
+  panel.querySelector('[data-challenge-message]').hidden = true;
+  panel.hidden = false;
+  if (focus && !view.hidden) panel.querySelector('[data-challenge-summary]').focus();
+}
+
+async function previewQuiz(module) {
+  prepareQuiz(module);
+  if (module === null) return;
+  const navigation = challengeView;
+  const start = get('quiz-start');
+  start.disabled = true;
+  try {
+    const status = await challengeRequest('challenge-status', { module });
+    if (navigation !== challengeView) return;
+    if (status.completed) showChallengeFinished(get('quiz'));
+  } catch (error) {
+    if (navigation === challengeView) feedback('quiz-start-status', error.message, 'danger');
+  } finally {
+    if (navigation === challengeView) start.disabled = false;
+  }
 }
 
 async function startQuiz(module) {
+  prepareQuiz(module);
   const state = { module, index: 0, score: 0, saved: false };
   quiz = state;
-  get('quiz-form').hidden = true;
-  get('quiz-next').hidden = true;
-  get('quiz-restart').hidden = true;
   if (quizProfile) quizProfile.hidden = true;
-  get('quiz-step').textContent = '';
-  get('quiz-score').textContent = '';
-  get('quiz-progress').value = 0;
-  get('quiz-module').value = module ?? '';
-  if (module === null) {
-    feedback('quiz-feedback', modules.length ? 'Este quiz está indisponível. Escolhe outro tema.' : 'Ainda não há quizzes publicados.');
-    return;
-  }
-  feedback('quiz-feedback', 'A carregar o quiz…');
+  get('quiz-start').disabled = true;
+  feedback('quiz-start-status', 'A carregar o quiz…');
 
   try {
     const data = publicEdition
       ? { questions: modules.find((item) => item.id === module).questions }
       : await request('quiz-start', { module });
+    if (quiz !== state) return;
+    if (data.completed) {
+      showChallengeFinished(get('quiz'), true);
+      return;
+    }
     Object.assign(state, data);
-    if (quiz === state) showQuestion();
+    showQuestion();
+    get('quiz-intro').hidden = true;
+    get('quiz-topic').hidden = true;
+    get('quiz-start-controls').hidden = true;
+    get('quiz-activity').hidden = false;
+    get('quiz').classList.add('quiz-in-progress');
+    if (!get('quiz').hidden) get('quiz-options').querySelector('input').focus();
   } catch (error) {
     if (quiz !== state) return;
-    feedback('quiz-feedback', error.message, 'danger');
-    get('quiz-restart').hidden = false;
+    feedback('quiz-start-status', error.message, 'danger');
+    get('quiz-start').disabled = false;
   }
 }
 
@@ -247,18 +316,22 @@ get('quiz-next').addEventListener('click', () => {
   get('quiz-form').hidden = true;
   get('quiz-next').hidden = true;
   get('quiz-step').textContent = 'Quiz concluído';
+  get('quiz').classList.remove('quiz-in-progress');
   feedback('quiz-feedback', 'Acertaste ' + quiz.score + ' de ' + quiz.index + ' perguntas.' +
     (quiz.saved ? ' O resultado foi guardado no perfil.' : ' O resultado fica nesta sessão.'), 'success');
   if (quizProfile) quizProfile.hidden = !quiz.saved;
-  get('quiz-restart').hidden = false;
-  get('quiz-restart').focus();
+  if (publicEdition) publicCompletions.add('quiz-' + quiz.module);
+  showChallengeFinished(get('quiz'), true);
 });
 
-get('quiz-restart').addEventListener('click', () => startQuiz(quiz.module));
+get('quiz-start').addEventListener('click', () => startQuiz(Number(get('quiz-module').value)));
 
 get('quiz-module').addEventListener('change', (event) => {
   const hash = '#quiz/' + event.target.value;
-  if (location.hash === hash) startQuiz(Number(event.target.value));
+  if (location.hash === hash) {
+    challengeView += 1;
+    previewQuiz(Number(event.target.value));
+  }
   else location.hash = hash;
 });
 
@@ -273,6 +346,7 @@ get('check-form').addEventListener('change', (event) => {
   get('check-level').textContent = level;
   get('check-level').hidden = false;
   get('check-explanation').textContent = explanation;
+  get('checklist').querySelector('[data-tool-finish]').hidden = false;
 });
 
 function bindChoices(group, output, expected, correctText, otherText) {
@@ -284,6 +358,7 @@ function bindChoices(group, output, expected, correctText, otherText) {
       option.setAttribute('aria-pressed', String(option === button));
     });
     feedback(output, correct ? correctText : otherText, correct ? 'success' : 'danger');
+    button.closest('[data-view]').querySelector('[data-tool-finish]').hidden = false;
   });
   get(group).querySelectorAll('button').forEach((button) => button.setAttribute('aria-pressed', 'false'));
 }
@@ -294,6 +369,109 @@ bindChoices('gallery-choices', 'gallery-feedback', 'manipulada',
 bindChoices('share-choices', 'share-feedback', 'aguardar',
   '✓ Boa decisão. +10 pontos neste exercício. A mensagem faz pressão e não indica uma fonte.',
   '✕ 0 pontos neste exercício. Ao partilhar, dás mais alcance a uma mensagem cuja origem não confirmaste.');
+
+function resetTool(view) {
+  view.querySelector('form')?.reset();
+  view.querySelectorAll('[data-answer]').forEach((button) => button.setAttribute('aria-pressed', 'false'));
+  view.querySelectorAll('details[open]').forEach((details) => { details.open = false; });
+  if (view.id === 'checklist') {
+    get('check-feedback').className = 'notice warning';
+    get('check-level').hidden = true;
+    get('check-explanation').textContent = 'Selecciona os sinais que encontraste.';
+  } else {
+    view.querySelector('[id$="-feedback"]').hidden = true;
+  }
+  view.querySelector('[data-tool-finish]').hidden = true;
+}
+
+async function openTool(view) {
+  const navigation = challengeView;
+  const status = view.querySelector('[data-tool-status]');
+  const activity = view.querySelector('[data-tool-activity]');
+  activity.hidden = true;
+  view.querySelector('[data-challenge-finished]').hidden = true;
+  status.textContent = 'A carregar o desafio…';
+  status.hidden = false;
+  try {
+    const result = await challengeRequest('challenge-status', { tool: view.id });
+    if (navigation !== challengeView) return;
+    status.hidden = true;
+    if (result.completed) {
+      showChallengeFinished(view);
+    } else {
+      resetTool(view);
+      activity.dataset.round = result.round;
+      activity.hidden = false;
+    }
+  } catch (error) {
+    if (navigation === challengeView) status.textContent = error.message;
+  }
+}
+
+document.querySelectorAll('[data-tool-finish]').forEach((button) => {
+  button.addEventListener('click', async () => {
+    const view = button.closest('[data-view]');
+    const activity = button.closest('[data-tool-activity]');
+    const status = view.querySelector('[data-tool-status]');
+    const navigation = challengeView;
+    button.disabled = true;
+    try {
+      await challengeRequest('tool-complete', { tool: view.id, round: Number(activity.dataset.round) });
+      if (navigation === challengeView) {
+        status.hidden = true;
+        showChallengeFinished(view, true);
+      }
+    } catch (error) {
+      if (navigation === challengeView) {
+        status.textContent = error.message;
+        status.hidden = false;
+      }
+    } finally {
+      button.disabled = false;
+    }
+  });
+});
+
+document.querySelectorAll('[data-challenge-finished]').forEach((panel) => {
+  const view = panel.closest('[data-view]');
+  const message = panel.querySelector('[data-challenge-message]');
+  panel.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-challenge-reset], [data-challenge-request]');
+    if (!button) return;
+    const buttons = panel.querySelectorAll('button');
+    const topic = view.id === 'quiz' ? { module: Number(get('quiz-module').value) } : { tool: view.id };
+    const navigation = challengeView;
+    buttons.forEach((control) => { control.disabled = true; });
+    message.hidden = true;
+    try {
+      if (button.hasAttribute('data-challenge-reset')) {
+        await challengeRequest('challenge-reset', topic);
+        profileNeedsRefresh = !publicEdition;
+        if (navigation !== challengeView) return;
+        if (view.id === 'quiz') {
+          await startQuiz(topic.module);
+        } else {
+          await openTool(view);
+          if (navigation === challengeView && !view.querySelector('[data-tool-activity]').hidden) {
+            view.querySelector('[data-tool-activity] :is(input, button)').focus();
+          }
+        }
+      } else {
+        await challengeRequest('challenge-request', topic);
+        if (navigation !== challengeView) return;
+        message.textContent = 'Ficamos felizes por quereres mais desafios! Fica atento esta semana. Vamos publicar novos desafios.';
+        message.hidden = false;
+      }
+    } catch (error) {
+      if (navigation === challengeView) {
+        message.textContent = error.message;
+        message.hidden = false;
+      }
+    } finally {
+      buttons.forEach((control) => { control.disabled = false; });
+    }
+  });
+});
 
 function accountMode(register) {
   const label = register ? 'Registar' : 'Entrar';
@@ -377,6 +555,10 @@ const groups = {
 function navigate(moveFocus) {
   const [target, param] = location.hash.slice(1).split('/');
   if (target === 'conteudo') return;
+  if (target === 'videos' && !publicEdition) {
+    location.replace('?action=videos');
+    return;
+  }
   const viewId = target === 'conta' && get('logout') ? 'perfil' : target;
   const active = views.find((view) => view.id === viewId) ?? get('inicio');
   if (active.id === 'perfil' && profileNeedsRefresh) {
@@ -385,7 +567,9 @@ function navigate(moveFocus) {
   }
   const module = param === undefined ? modules[0] : modules.find((item) => item.id === Number(param));
   if (active.id === 'licao') showLesson(module);
-  if (active.id === 'quiz') startQuiz(module?.id ?? null);
+  challengeView += 1;
+  if (active.id === 'quiz') previewQuiz(module?.id ?? null);
+  if (toolIds.includes(active.id)) openTool(active);
   views.forEach((view) => { view.hidden = view !== active; });
   document.querySelectorAll('#menu a, .bottom-nav a').forEach((link) => {
     if (link.hash === '#' + active.id) link.setAttribute('aria-current', 'page');
@@ -393,7 +577,7 @@ function navigate(moveFocus) {
     else link.removeAttribute('aria-current');
   });
   menuState(false);
-  const title = active.querySelector('h1');
+  const title = active.querySelector('.hero-slide:not([inert]) h1') ?? active.querySelector('h1');
   document.title = title.textContent + ' · AFD';
   if (moveFocus) {
     title.tabIndex = -1;
@@ -407,8 +591,91 @@ get('skip-content').addEventListener('click', (event) => {
   get('conteudo').focus();
 });
 
+function initHeroCarousel() {
+  const controls = get('hero-controls');
+  if (!controls) return;
+
+  const rail = get('hero-slides');
+  const hero = rail.closest('.hero');
+  const slides = [...rail.children];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let index = 0;
+  let destination = null;
+  let hovering = false;
+  let touching = false;
+  let announce = false;
+  let rotationTimer;
+  let scrollTimer;
+
+  function armRotation() {
+    clearTimeout(rotationTimer);
+    const focused = hero.contains(document.activeElement);
+    if (!reducedMotion.matches && !hovering && !touching && !focused && !document.hidden && !get('inicio').hidden) {
+      rotationTimer = setTimeout(() => move(1, false), 7000);
+    }
+  }
+
+  function settlePosition() {
+    if (!rail.clientWidth) return;
+    const previous = index;
+    index = Math.min(slides.length - 1, Math.max(0, Math.round(rail.scrollLeft / rail.clientWidth)));
+    slides.forEach((slide, position) => { slide.inert = position !== index; });
+    if (announce && index !== previous) {
+      get('hero-announcement').textContent = slides[index].querySelector('h1').textContent;
+    }
+    destination = null;
+    announce = false;
+    armRotation();
+  }
+
+  function move(step, manual) {
+    clearTimeout(rotationTimer);
+    const next = (destination ?? index) + step;
+    destination = (next + slides.length) % slides.length;
+    announce = manual;
+    const wrap = next < 0 || next >= slides.length;
+    rail.scrollTo({ left: rail.clientWidth * destination, behavior: wrap || reducedMotion.matches ? 'instant' : 'smooth' });
+  }
+
+  rail.classList.add('hero-rail');
+  hero.classList.add('is-carousel');
+  controls.hidden = false;
+  settlePosition();
+  rail.addEventListener('scroll', () => {
+    clearTimeout(rotationTimer);
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(settlePosition, 130);
+  }, { passive: true });
+  rail.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse') return;
+    touching = true;
+    destination = null;
+    armRotation();
+  });
+  for (const event of ['pointerup', 'pointercancel']) {
+    rail.addEventListener(event, () => { touching = false; armRotation(); });
+  }
+  hero.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'mouse') { hovering = true; armRotation(); }
+  });
+  hero.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'mouse') { hovering = false; armRotation(); }
+  });
+  hero.addEventListener('focusin', armRotation);
+  hero.addEventListener('focusout', () => queueMicrotask(armRotation));
+  document.addEventListener('visibilitychange', armRotation);
+  window.addEventListener('hashchange', armRotation);
+  new ResizeObserver(() => {
+    if (rail.clientWidth) rail.scrollTo({ left: rail.clientWidth * index, behavior: 'instant' });
+  }).observe(rail);
+  reducedMotion.addEventListener('change', armRotation);
+  get('hero-previous').addEventListener('click', () => move(-1, true));
+  get('hero-next').addEventListener('click', () => move(1, true));
+}
+
 document.documentElement.classList.add('js');
 updateLessonProgress();
 window.addEventListener('hashchange', () => navigate(true));
 navigate(false);
+initHeroCarousel();
 
