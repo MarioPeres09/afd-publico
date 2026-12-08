@@ -25,7 +25,7 @@
       <nav id="menu" aria-label="Navegação principal">
         <a href="#inicio">Início</a><a href="#aprende">Aprende</a><a href="#ferramentas">Ferramentas</a>
         <a href="#quiz">Quiz</a><a href="#casos">Casos em Angola</a><a href="#videos">Vídeos e redes</a><a href="#sobre">Sobre o AFD</a>
-              </nav>
+                      </nav>
     </div>
   </header>
 
@@ -45,6 +45,7 @@
         <h2>O que vais aprender</h2>
         <div class="module-grid" data-module-cards></div>
         <noscript><p>Activa o JavaScript para carregar os módulos e usar as actividades interactivas.</p></noscript>
+        <a class="btn action home-mobile-quiz" href="#quiz">Fazer o quiz: verdadeiro ou falso?</a>
         <div class="tool-strip">
           <h2>Ferramentas</h2>
           <a class="btn action outline" href="#checklist">Checklist de verificação</a>
@@ -52,21 +53,28 @@
           <a class="btn action outline" href="#simulador">Partilhar ou não?</a>
         </div>
       </div>
-    </section>
+          </section>
 
     <section id="aprende" class="container frame content" data-view>
-      <h1>Aprende</h1><p>Explora os quatro módulos ao teu ritmo.</p>
+      <h1>Aprende</h1><p>Explora os módulos ao teu ritmo.</p>
       <div class="module-list" data-module-cards></div>
     </section>
 
     <section id="licao" class="container frame content narrow" data-view>
       <nav class="breadcrumb-nav" aria-label="Localização"><a href="#aprende">Aprende</a><span aria-hidden="true"> / </span><span id="lesson-module"></span></nav>
-      <h1 id="lesson-title">Lição</h1><p id="lesson-text"></p>
-      <div class="notice warning"><strong>Sinal de alerta</strong><p id="lesson-warning"></p></div>
-      <h2>Antes de partilhar</h2><ul id="lesson-steps"></ul>
-      <details class="panel"><summary>Glossário da lição</summary><p id="lesson-glossary"></p></details>
-      <div class="actions"><a class="btn action outline" href="#aprende">Voltar aos módulos</a><a id="lesson-quiz" class="btn action" href="#quiz">Fazer o quiz</a></div>
-    </section>
+      <h1 id="lesson-title">Lição</h1>
+      <div id="lesson-content" hidden>
+        <p id="lesson-text"></p>
+        <div class="notice warning"><strong>Sinal de alerta</strong><p id="lesson-warning"></p></div>
+        <h2>Antes de partilhar</h2><ul id="lesson-steps" class="lesson-steps"></ul>
+        <details class="lesson-glossary"><summary>Consultar o glossário da lição</summary><p id="lesson-glossary"></p></details>
+        <a class="lesson-media-link" href="#videos"><span class="bi bi-play-circle" aria-hidden="true"></span> Vídeos e redes do AFD</a>
+      </div>
+      <div class="actions paired-actions">
+        <a class="btn action outline" href="#aprende">Voltar aos módulos</a>
+        <a id="lesson-quiz" class="btn action" href="#quiz" hidden>Fazer o quiz</a>
+      </div>
+          </section>
 
     <section id="quiz" class="container frame content narrow" data-view>
       <h1>Quiz</h1>
@@ -76,10 +84,10 @@
       <progress id="quiz-progress" max="1" value="0" aria-label="Progresso do quiz"></progress>
       <form id="quiz-form" hidden>
         <fieldset><legend id="quiz-question"></legend><div class="choices" id="quiz-options"></div></fieldset>
-        <button class="btn action" type="submit">Responder</button>
+        <button class="btn action screen-action" type="submit">Responder</button>
       </form>
       <p class="notice" id="quiz-feedback" role="status" hidden></p>
-      <button class="btn action" id="quiz-next" type="button" hidden>Próxima pergunta</button>
+      <button class="btn action screen-action" id="quiz-next" type="button" hidden>Próxima pergunta</button>
             <button class="btn action outline" id="quiz-restart" type="button" hidden>Recomeçar</button>
     </section>
 
@@ -105,8 +113,12 @@
           <label><input type="checkbox"> Outros meios não confirmam a notícia</label>
         </fieldset>
       </form>
-      <p id="check-feedback" class="notice warning" role="status">Selecciona os sinais que encontraste.</p>
-      <a class="btn action" href="#licao/1">Ver lição sobre verificar fontes</a>
+      <div id="check-feedback" class="notice warning" role="status">
+        <strong>Nível de risco</strong>
+        <span id="check-level" class="risk-label" hidden></span>
+        <p id="check-explanation">Selecciona os sinais que encontraste.</p>
+      </div>
+      <a class="btn action screen-action" href="#licao/1">Ver lição sobre verificar fontes</a>
       <p class="muted note">Exercício de aprendizagem. Confirma sempre a origem e o contexto da informação.</p>
     </section>
 
@@ -114,12 +126,11 @@
       <a class="breadcrumb-nav" href="#ferramentas">Ferramentas</a>
       <h1>Real ou manipulado?</h1>
       <figure class="gallery-example">
-        <div class="landscape" role="img" aria-label="Ilustração de uma paisagem com dois sóis de tamanhos diferentes"><span></span><span></span></div>
         <figcaption>Imagem recriada para o exercício</figcaption>
+        <div class="landscape" role="img" aria-label="Ilustração de uma paisagem com dois sóis de tamanhos diferentes"><span></span><span></span></div>
       </figure>
-      <p>Observa os elementos da imagem. Qual é a tua hipótese?</p>
-      <div class="actions" id="gallery-choices"><button class="btn action outline" type="button" data-answer="real">Real</button><button class="btn action outline" type="button" data-answer="manipulada">Manipulada</button></div>
-      <details class="panel"><summary>Ver dica</summary><p>Repara nos dois pontos de luz no céu.</p></details>
+      <div class="actions paired-actions" id="gallery-choices"><button class="btn action choice-positive outline" type="button" data-answer="real">Real</button><button class="btn action choice-negative outline" type="button" data-answer="manipulada">Manipulada</button></div>
+      <details class="notice"><summary>Ver dica</summary><p>Repara nos dois pontos de luz no céu.</p></details>
       <p class="notice" id="gallery-feedback" role="status" hidden></p>
       <a href="#licao/2">Aprende a confirmar o contexto de uma imagem</a>
     </section>
@@ -128,8 +139,14 @@
       <a class="breadcrumb-nav" href="#ferramentas">Ferramentas</a>
       <h1>Partilhar ou não?</h1>
       <p>Que decisão tomarias ao receber esta mensagem?</p>
-      <article class="panel"><h2>Mensagem recriada</h2><p><strong>URGENTE!</strong> Partilha com 10 pessoas para ajudares a tua turma. Se não partilhares, algo mau vai acontecer.</p><p class="muted">Autor desconhecido · Sem ligação à fonte</p></article>
-      <div class="actions" id="share-choices"><button class="btn action outline" type="button" data-answer="partilhar">Partilhar</button><button class="btn action" type="button" data-answer="aguardar">Não partilhar</button></div>
+      <article class="panel simulation-post">
+        <div class="identity-row">
+          <span class="identity-avatar" aria-hidden="true"><span class="bi bi-person"></span></span>
+          <div><h2>Conta desconhecida</h2><p class="muted">Mensagem recriada · Sem ligação à fonte</p></div>
+        </div>
+        <p class="simulation-message"><strong>URGENTE!</strong> Partilha com 10 pessoas para ajudares a tua turma. Se não partilhares, algo mau vai acontecer.</p>
+      </article>
+      <div class="actions paired-actions" id="share-choices"><button class="btn action choice-negative outline" type="button" data-answer="partilhar">Partilhar</button><button class="btn action choice-positive" type="button" data-answer="aguardar">Não partilhar</button></div>
       <p class="notice" id="share-feedback" role="status" hidden></p>
       <a href="#licao/3">Aprende como as mensagens se tornam virais</a>
     </section>
@@ -137,17 +154,54 @@
     <section id="casos" class="container frame content narrow" data-view>
       <h1>Burlas comuns</h1><p>Exemplos recriados de situações que podes encontrar em Angola.</p>
       <div class="case-list">
-                  <details class="panel">
-            <summary>Mensagem sobre uma bolsa de estudo</summary>
-            <p>Uma mensagem recriada anuncia uma bolsa em Angola e exige uma taxa imediata. Antes de pagar ou partilhar, procura o anúncio num canal oficial e verifica a data, os requisitos e os contactos publicados.</p>
-                          <p>Referência pedagógica: <a href="https://www.unesco.org/mil4teachers/en/curriculum">UNESCO · Currículo de literacia mediática e informacional</a></p>
-                      </details>
-                <details class="panel"><summary>Prémio que não pediste</summary><p>Pedem uma taxa para libertar um prémio. Confirma a campanha junto da organização através dos seus canais oficiais.</p></details>
-        <details class="panel"><summary>Página falsa de banco ou operadora</summary><p>O endereço imita o nome da instituição. Abre a aplicação oficial ou escreve o endereço conhecido no navegador.</p></details>
-        <details class="panel"><summary>Oferta de emprego falsa</summary><p>A mensagem promete vaga imediata mediante pagamento. Procura o anúncio no canal oficial da entidade.</p></details>
-        <details class="panel"><summary>Pedido de dinheiro por mensagem</summary><p>Alguém diz que mudou de número e pede uma transferência urgente. Confirma com a pessoa através de um contacto que já conheces.</p></details>
-      </div>
-      <a class="btn action" href="#quiz/4">Fazer o quiz sobre burlas</a>
+                  <details class="panel fraud-case">
+            <summary>
+              <span class="fraud-icon bi bi-exclamation-triangle" aria-hidden="true"></span>
+              <span>Mensagem sobre uma bolsa de estudo<span class="fraud-case-link">Ver sinais de alerta</span></span>
+            </summary>
+            <div class="fraud-case-content">
+              <p>Uma mensagem recriada anuncia uma bolsa em Angola e exige uma taxa imediata. Antes de pagar ou partilhar, procura o anúncio num canal oficial e verifica a data, os requisitos e os contactos publicados.</p>
+                              <p>Referência pedagógica: <a href="https://www.unesco.org/mil4teachers/en/curriculum">UNESCO · Currículo de literacia mediática e informacional</a></p>
+                          </div>
+          </details>
+                  <details class="panel fraud-case">
+            <summary>
+              <span class="fraud-icon bi bi-exclamation-triangle" aria-hidden="true"></span>
+              <span>Prémio que não pediste<span class="fraud-case-link">Ver sinais de alerta</span></span>
+            </summary>
+            <div class="fraud-case-content">
+              <p>Pedem uma taxa para libertar um prémio. Confirma a campanha junto da organização através dos seus canais oficiais.</p>
+                          </div>
+          </details>
+                  <details class="panel fraud-case">
+            <summary>
+              <span class="fraud-icon bi bi-exclamation-triangle" aria-hidden="true"></span>
+              <span>Página falsa de banco ou operadora<span class="fraud-case-link">Ver sinais de alerta</span></span>
+            </summary>
+            <div class="fraud-case-content">
+              <p>O endereço imita o nome da instituição. Abre a aplicação oficial ou escreve o endereço conhecido no navegador.</p>
+                          </div>
+          </details>
+                  <details class="panel fraud-case">
+            <summary>
+              <span class="fraud-icon bi bi-exclamation-triangle" aria-hidden="true"></span>
+              <span>Oferta de emprego falsa<span class="fraud-case-link">Ver sinais de alerta</span></span>
+            </summary>
+            <div class="fraud-case-content">
+              <p>A mensagem promete vaga imediata mediante pagamento. Procura o anúncio no canal oficial da entidade.</p>
+                          </div>
+          </details>
+                  <details class="panel fraud-case">
+            <summary>
+              <span class="fraud-icon bi bi-exclamation-triangle" aria-hidden="true"></span>
+              <span>Pedido de dinheiro por mensagem<span class="fraud-case-link">Ver sinais de alerta</span></span>
+            </summary>
+            <div class="fraud-case-content">
+              <p>Alguém diz que mudou de número e pede uma transferência urgente. Confirma com a pessoa através de um contacto que já conheces.</p>
+                          </div>
+          </details>
+              </div>
+      <a class="btn action screen-action" href="#quiz/4">Burla ou real? Fazer o quiz</a>
     </section>
 
     <section id="videos" class="container frame content narrow" data-view>

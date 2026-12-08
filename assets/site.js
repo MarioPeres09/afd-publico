@@ -3,8 +3,12 @@
 document.getElementById('current-year').textContent = new Date().getFullYear();
 
 const get = (id) => document.getElementById(id);
-const { csrf, modules, publicEdition = false } = JSON.parse(get('afd-data').textContent);
+const { csrf, modules, publicEdition = false, completedModules = null } = JSON.parse(get('afd-data').textContent);
 const quizProfile = get('quiz-profile');
+const completeButton = get('lesson-complete');
+const completedLessons = new Set(completedModules);
+const pendingLessons = new Set();
+let currentLesson = null;
 const moduleIcons = { '⌕': 'search', '▧': 'image', '⋈': 'share', '⚠': 'exclamation-triangle' };
 
 async function request(action, data = {}) {
@@ -34,6 +38,15 @@ document.querySelectorAll('[data-module-cards]').forEach((grid) => {
     const body = make('div');
     body.append(make('h3', module.title), make('p', module.description));
     link.append(icon, body);
+    if (grid.classList.contains('module-list')) {
+      const status = make('div', '', 'module-progress');
+      const track = make('progress');
+      track.max = 100;
+      track.setAttribute('aria-label', 'Progresso de ' + module.title);
+      status.dataset.lessonStatus = module.id;
+      status.append(track, make('span', '', 'muted'));
+      link.append(status);
+    }
     grid.append(link);
   });
 });
@@ -44,13 +57,77 @@ modules.forEach((module) => {
   get('quiz-module').append(option);
 });
 
+function updateLessonProgress() {
+  document.querySelectorAll('[data-lesson-status]').forEach((element) => {
+    const done = completedLessons.has(Number(element.dataset.lessonStatus));
+    element.querySelector('progress').value = done ? 100 : 0;
+    element.querySelector('span').textContent = done ? 'Concluído' : completeButton ? 'Por começar' : 'Sem progresso guardado';
+  });
+  if (!completeButton) return;
+
+  completeButton.hidden = currentLesson === null;
+  completeButton.disabled = currentLesson !== null &&
+    (completedLessons.has(currentLesson) || pendingLessons.has(currentLesson));
+  completeButton.textContent = completedLessons.has(currentLesson)
+    ? 'Lição concluída'
+    : pendingLessons.has(currentLesson) ? 'A guardar…' : 'Marcar como concluída';
+
+  get('progress-summary').textContent = modules.length
+    ? completedLessons.size + ' de ' + modules.length + ' lições publicadas concluídas.'
+    : 'Ainda não há lições publicadas.';
+  get('progress-modules').replaceChildren(...modules.map((module) => {
+    const done = completedLessons.has(module.id);
+    const item = make('li');
+    const label = make('div', '', 'progress-label');
+    label.append(make('span', module.title), make('strong', done ? '100%' : '0%'));
+    const track = make('progress');
+    track.max = 100;
+    track.value = done ? 100 : 0;
+    track.setAttribute('aria-label', 'Progresso de ' + module.title);
+    item.append(label, track);
+    return item;
+  }));
+}
+
+completeButton?.addEventListener('click', async () => {
+  const module = currentLesson;
+  if (module === null || completedLessons.has(module) || pendingLessons.has(module)) return;
+
+  pendingLessons.add(module);
+  updateLessonProgress();
+  try {
+    const result = await request('lesson-complete', { module });
+    completedLessons.add(result.completedModule);
+    if (currentLesson === module) feedback('lesson-progress-message', 'Lição concluída. O progresso foi guardado.', 'success');
+  } catch (error) {
+    if (currentLesson === module) feedback('lesson-progress-message', error.message, 'danger');
+  } finally {
+    pendingLessons.delete(module);
+    updateLessonProgress();
+  }
+});
+
 function showLesson(module) {
-  get('lesson-module').textContent = module.title;
-  get('lesson-title').textContent = module.lesson;
+  currentLesson = module?.id ?? null;
+  if (completeButton) get('lesson-progress-message').hidden = true;
+  updateLessonProgress();
+  get('lesson-content').hidden = !module;
+  get('lesson-quiz').hidden = !module;
+  get('lesson-module').textContent = module?.title ?? 'Indisponível';
+  get('lesson-title').textContent = module?.lesson ?? 'Lição indisponível';
+  if (!module) return;
   get('lesson-text').textContent = module.text;
   get('lesson-warning').textContent = module.warning;
   get('lesson-glossary').textContent = module.glossary;
-  get('lesson-steps').replaceChildren(...module.steps.map((step) => make('li', step)));
+  get('lesson-steps').replaceChildren(...module.steps.map((step) => {
+    const item = make('li');
+    const label = make('label');
+    const checkbox = make('input');
+    checkbox.type = 'checkbox';
+    label.append(checkbox, document.createTextNode(step));
+    item.append(label);
+    return item;
+  }));
   get('lesson-quiz').href = '#quiz/' + module.id;
 }
 
@@ -81,7 +158,10 @@ function showQuestion() {
     radio.name = 'answer';
     radio.value = index;
     radio.required = true;
-    label.append(radio, document.createTextNode(text));
+    radio.className = 'visually-hidden';
+    const letter = make('span', String.fromCharCode(65 + index), 'quiz-option-letter');
+    letter.setAttribute('aria-hidden', 'true');
+    label.append(radio, letter, make('span', text));
     return label;
   }));
   get('quiz-form').hidden = false;
@@ -101,7 +181,11 @@ async function startQuiz(module) {
   get('quiz-step').textContent = '';
   get('quiz-score').textContent = '';
   get('quiz-progress').value = 0;
-  get('quiz-module').value = module;
+  get('quiz-module').value = module ?? '';
+  if (module === null) {
+    feedback('quiz-feedback', modules.length ? 'Este quiz está indisponível. Escolhe outro tema.' : 'Ainda não há quizzes publicados.');
+    return;
+  }
   feedback('quiz-feedback', 'A carregar o quiz…');
 
   try {
@@ -139,6 +223,7 @@ get('quiz-form').addEventListener('submit', async (event) => {
     if (saved) profileNeedsRefresh = true;
     if (quiz !== state) return;
     Object.assign(state, { answered: true, score, saved });
+    form.querySelector('input:checked')?.closest('label').classList.add(correct ? 'quiz-option-correct' : 'quiz-option-incorrect');
     get('quiz-score').textContent = 'Pontos: ' + score;
     get('quiz-progress').value = state.index + 1;
     feedback('quiz-feedback', (correct ? '✓ Correcto. ' : '✕ Resposta incorrecta. ') + explanation, correct ? 'success' : 'danger');
@@ -179,13 +264,15 @@ get('quiz-module').addEventListener('change', (event) => {
 
 get('check-form').addEventListener('change', (event) => {
   const count = event.currentTarget.querySelectorAll('input:checked').length;
-  if (count >= 4) {
-    feedback('check-feedback', '⚠ Risco alto. Confirma a informação em outras fontes antes de a partilhares.', 'danger');
-  } else if (count >= 2) {
-    feedback('check-feedback', '⚠ Risco médio. Procura a publicação original e compara as versões.', 'warning');
-  } else {
-    feedback('check-feedback', 'Risco baixo pelos sinais marcados. Confirma a origem e o contexto antes de partilhares.');
-  }
+  const [level, tone, explanation] = count >= 4
+    ? ['Alto', 'danger', 'Confirma a informação em outras fontes antes de a partilhares.']
+    : count >= 2
+      ? ['Médio', 'warning', 'Procura a publicação original e compara as versões.']
+      : ['Baixo', 'success', 'Confirma a origem e o contexto antes de partilhares.'];
+  get('check-feedback').className = 'notice ' + tone;
+  get('check-level').textContent = level;
+  get('check-level').hidden = false;
+  get('check-explanation').textContent = explanation;
 });
 
 function bindChoices(group, output, expected, correctText, otherText) {
@@ -215,8 +302,10 @@ function accountMode(register) {
   get('account-password').autocomplete = register ? 'new-password' : 'current-password';
   get('show-login').setAttribute('aria-pressed', String(!register));
   get('show-register').setAttribute('aria-pressed', String(register));
-  get('show-login').classList.toggle('outline', register);
-  get('show-register').classList.toggle('outline', !register);
+  if (get('account-recovery')) get('account-recovery').hidden = register;
+  get('account-invitation').textContent = register
+    ? 'Já tens conta? Entra para consultar o teu progresso.'
+    : 'Ainda não tens conta? Regista-te para guardar o teu progresso.';
 }
 
 get('show-login')?.addEventListener('click', () => accountMode(false));
@@ -288,17 +377,15 @@ const groups = {
 function navigate(moveFocus) {
   const [target, param] = location.hash.slice(1).split('/');
   if (target === 'conteudo') return;
-  const active = views.find((view) => view.id === target) ?? get('inicio');
+  const viewId = target === 'conta' && get('logout') ? 'perfil' : target;
+  const active = views.find((view) => view.id === viewId) ?? get('inicio');
   if (active.id === 'perfil' && profileNeedsRefresh) {
     location.reload();
     return;
   }
-  const module = modules.find((item) => item.id === Number(param)) ?? modules[0];
-  if (active.id === 'licao' && module) showLesson(module);
-  if (active.id === 'quiz') {
-    if (module) startQuiz(module.id);
-    else feedback('quiz-feedback', 'Ainda não há quizzes publicados.');
-  }
+  const module = param === undefined ? modules[0] : modules.find((item) => item.id === Number(param));
+  if (active.id === 'licao') showLesson(module);
+  if (active.id === 'quiz') startQuiz(module?.id ?? null);
   views.forEach((view) => { view.hidden = view !== active; });
   document.querySelectorAll('#menu a, .bottom-nav a').forEach((link) => {
     if (link.hash === '#' + active.id) link.setAttribute('aria-current', 'page');
@@ -310,7 +397,7 @@ function navigate(moveFocus) {
   document.title = title.textContent + ' · AFD';
   if (moveFocus) {
     title.tabIndex = -1;
-    title.focus({ preventScroll: true });
+    (title.classList.contains('visually-hidden') ? get('show-login') : title).focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
 }
@@ -321,6 +408,7 @@ get('skip-content').addEventListener('click', (event) => {
 });
 
 document.documentElement.classList.add('js');
+updateLessonProgress();
 window.addEventListener('hashchange', () => navigate(true));
 navigate(false);
 
