@@ -22,6 +22,30 @@ async function request(action, data = {}) {
   return result;
 }
 
+async function sendContact(event) {
+  event.preventDefault();
+  const contactForm = event.currentTarget;
+  const button = contactForm.querySelector('button[type="submit"]');
+  const status = contactForm.querySelector('[role="status"]');
+  if (button.disabled) return;
+
+  button.disabled = true;
+  status.hidden = true;
+  try {
+    await request('contact-send', Object.fromEntries(new FormData(contactForm)));
+    contactForm.reset();
+    feedback(status.id, 'A tua mensagem foi enviada à equipa da AFD.', 'success');
+  } catch (error) {
+    feedback(status.id, error.message, 'danger');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+document.querySelectorAll('[data-contact-form]').forEach((form) => {
+  form.addEventListener('submit', sendContact);
+});
+
 const make = (tag, text, className) => {
   const element = document.createElement(tag);
   if (text) element.textContent = text;
@@ -217,6 +241,12 @@ function showChallengeFinished(view, focus = false) {
     get('quiz-start-controls').hidden = true;
   }
   panel.querySelector('[data-challenge-message]').hidden = true;
+  const form = panel.querySelector('[data-challenge-request-form]');
+  if (form) {
+    form.reset();
+    form.hidden = true;
+    panel.querySelector('[data-challenge-request]').setAttribute('aria-expanded', 'false');
+  }
   panel.hidden = false;
   if (focus && !view.hidden) panel.querySelector('[data-challenge-summary]').focus();
 }
@@ -435,17 +465,30 @@ document.querySelectorAll('[data-tool-finish]').forEach((button) => {
 document.querySelectorAll('[data-challenge-finished]').forEach((panel) => {
   const view = panel.closest('[data-view]');
   const message = panel.querySelector('[data-challenge-message]');
-  panel.addEventListener('click', async (event) => {
-    const button = event.target.closest('[data-challenge-reset], [data-challenge-request]');
-    if (!button) return;
+  const form = panel.querySelector('[data-challenge-request-form]');
+  const openRequest = panel.querySelector('[data-challenge-request]');
+  const reset = panel.querySelector('[data-challenge-reset]');
+
+  openRequest?.addEventListener('click', () => {
+    form.hidden = !form.hidden;
+    openRequest.setAttribute('aria-expanded', String(!form.hidden));
+    if (!form.hidden) form.elements.message.focus();
+  });
+  reset.addEventListener('click', () => send('challenge-reset'));
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    send('challenge-request');
+  });
+
+  async function send(action) {
     const buttons = panel.querySelectorAll('button');
     const topic = view.id === 'quiz' ? { module: Number(get('quiz-module').value) } : { tool: view.id };
     const navigation = challengeView;
     buttons.forEach((control) => { control.disabled = true; });
     message.hidden = true;
     try {
-      if (button.hasAttribute('data-challenge-reset')) {
-        await challengeRequest('challenge-reset', topic);
+      if (action === 'challenge-reset') {
+        await challengeRequest(action, topic);
         profileNeedsRefresh = !publicEdition;
         if (navigation !== challengeView) return;
         if (view.id === 'quiz') {
@@ -457,9 +500,14 @@ document.querySelectorAll('[data-challenge-finished]').forEach((panel) => {
           }
         }
       } else {
-        await challengeRequest('challenge-request', topic);
+        const result = await challengeRequest(action, { ...topic, message: form.elements.message.value });
         if (navigation !== challengeView) return;
-        message.textContent = 'Ficamos felizes por quereres mais desafios! Fica atento esta semana. Vamos publicar novos desafios.';
+        form.reset();
+        form.hidden = true;
+        openRequest.setAttribute('aria-expanded', 'false');
+        message.textContent = result.sent
+          ? 'Ficamos felizes por quereres mais desafios! Fica atento às novidades. A resposta da administração aparecerá no teu perfil.'
+          : 'Já enviaste um pedido para este tema esta semana. Consulta as respostas no teu perfil.';
         message.hidden = false;
       }
     } catch (error) {
@@ -470,7 +518,7 @@ document.querySelectorAll('[data-challenge-finished]').forEach((panel) => {
     } finally {
       buttons.forEach((control) => { control.disabled = false; });
     }
-  });
+  }
 });
 
 function accountMode(register) {
@@ -510,6 +558,8 @@ get('account-form')?.addEventListener('submit', async (event) => {
 });
 
 get('logout')?.addEventListener('click', async (event) => {
+  if (!window.confirm('Queres mesmo terminar a sessão?')) return;
+
   const button = event.currentTarget;
   button.disabled = true;
   try {
